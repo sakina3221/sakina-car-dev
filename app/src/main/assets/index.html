@@ -1,0 +1,197 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sakina Car Dev</title></head><body>
+
+
+<style>
+:root{--bg:#050608;--p:#0e1117;--p2:#151a24;--bd:#232b3b;--tx:#e8eefc;--dim:#8793ad;--ac:#2d8cff;--red:#ff3b4e;--org:#ffa11a;--yel:#ffd52e;--grn:#2ee59d;--blu:#3da0ff;--wht:#f2f5ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,"Segoe UI",Tahoma,sans-serif;padding-block:0 76px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:900px;margin:auto;padding-top:12px}
+h1{font-size:21px;margin:0}h2{font-size:17px;margin:16px 0 8px}.dim{color:var(--dim);font-size:13px}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.status{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1px solid var(--bd);border-radius:99px;padding:2px 10px;font-size:12px;color:var(--dim);background:var(--p)}
+.pill.ok{color:var(--grn);border-color:#1d5a44}.pill.warn{color:var(--org);border-color:#6b4510}.pill.on{color:#fff;background:var(--ac);border-color:var(--ac)}
+button{font:inherit;border:0;border-radius:10px;padding:8px 14px;background:var(--ac);color:#fff;cursor:pointer}
+button.o{background:transparent;border:1px solid var(--bd);color:var(--tx)}button.o.sel{border-color:var(--ac);color:#fff;background:#10294a}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select{font:inherit;background:var(--p2);border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:8px 10px;min-width:0;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{background:var(--p);border:1px solid var(--bd);border-radius:14px;padding:14px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.home .card{cursor:pointer;min-height:92px}.home .card b{display:block}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--p);border-top:1px solid var(--bd);display:flex;gap:2px;padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;color:var(--dim);padding:8px 2px;font-size:13px;border-radius:8px}nav button.on{color:#fff;background:var(--ac)}
+.sym{text-align:center;cursor:pointer;padding:12px 8px;position:relative;border:1px solid var(--bd);background:var(--p);border-radius:14px;color:var(--tx);font:inherit}
+.sym svg{width:56px;height:56px;display:block;margin:0 auto 6px;color:#3a4358;transition:color .15s,filter .15s}
+.sym.on{border-color:currentColor;background:#0b0f16}
+.sym.on svg{color:var(--c);filter:drop-shadow(0 0 7px var(--c))}
+.sym .n{font-size:13px;line-height:1.3;color:var(--tx)}.sym .e{font-size:11px;color:var(--dim)}
+.sym .st{position:absolute;top:6px;inset-inline-start:8px;font-size:10px;color:var(--dim)}.sym.on .st{color:var(--c);font-weight:700}
+.chip{font-size:12px;padding:4px 10px}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:30}
+.modal .card{max-width:520px;width:100%;max-height:88vh;overflow:auto}
+.big{width:120px;height:120px;margin:0 auto;display:block;color:#3a4358}.big.on{color:var(--c);filter:drop-shadow(0 0 14px var(--c))}
+.splash{position:fixed;inset:0;background:#000;display:grid;place-items:center;z-index:50;animation:out .5s 1.3s forwards}
+@keyframes out{to{opacity:0;visibility:hidden}}
+.needle{transform-origin:60px 60px;animation:sw 1.2s ease-in-out}@keyframes sw{0%{transform:rotate(-120deg)}60%{transform:rotate(100deg)}100%{transform:rotate(-30deg)}}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:start;vertical-align:top}
+.banner{border-radius:10px;padding:8px 12px;font-size:13px;margin:8px 0;border:1px solid}
+.banner.sim{color:var(--org);border-color:#6b4510;background:#1f1505}.banner.no{color:var(--dim);border-color:var(--bd);background:var(--p)}
+
+body{background:radial-gradient(1200px 500px at 50% -120px,#0e2a55 0%,#050608 60%) fixed,#050608}
+.card{background:linear-gradient(160deg,#121826,#0b0f18);border-radius:20px;border-color:#1f2a40;box-shadow:0 8px 30px #0008}
+button{border-radius:14px;background:linear-gradient(135deg,#2d8cff,#1b5fd1);box-shadow:0 4px 14px #1b5fd155}
+button.o{background:#0e1320;box-shadow:none}
+.sym{border-radius:20px;background:linear-gradient(160deg,#121826,#0b0f18);border-color:#1f2a40}
+nav{background:#0a0d14ee;backdrop-filter:blur(12px);border-top:1px solid #1f2a40}
+nav button{background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px}
+nav button svg{width:22px;height:22px}nav button.on{background:#10294a;color:#7db8ff}
+.hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:12px;background:linear-gradient(135deg,#0f2447,#0b0f18 70%)}
+.hero svg{width:130px;height:130px;flex:none}
+.tile{display:flex;gap:12px;align-items:center}
+.tile .ic{width:42px;height:42px;border-radius:12px;background:#10294a;color:#7db8ff;display:grid;place-items:center;flex:none}
+.tile .ic svg{width:22px;height:22px}
+input[type=range]{padding:0;accent-color:#2d8cff}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.warnbox{border:1px solid #6b4510;background:#1f1505;color:#ffc76a;border-radius:14px;padding:10px 12px;font-size:13px}
+@media(prefers-reduced-motion:reduce){.needle,.splash{animation-duration:.01s;animation-delay:0s}}
+</style>
+<div class="splash" id="splash"><svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="48" fill="none" stroke="#2d8cff" stroke-width="3" stroke-dasharray="226 75" transform="rotate(135 60 60)"/><path class="needle" d="M60 60 L60 22" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="60" r="5" fill="#2d8cff"/><text x="60" y="104" fill="#e8eefc" font-size="10" text-anchor="middle" font-family="sans-serif">SAKINA CAR DEV</text></svg></div>
+<div class="wrap"><div class="top"><h1>Sakina Car Dev</h1><div class="status" id="status"></div></div><div id="v"></div></div>
+<nav id="nav"></nav>
+<script>
+var M={"Japanese":["Toyota","Lexus","Nissan","Infiniti","Honda","Acura","Mazda","Subaru","Mitsubishi","Suzuki","Isuzu","Daihatsu"],"Korean":["Hyundai","Kia","Genesis","KG Mobility / SsangYong"],"American":["Ford","Lincoln","Chevrolet","GMC","Cadillac","Buick","Chrysler","Dodge","Jeep","Ram","Tesla","Rivian","Lucid"],"German":["Mercedes-Benz","BMW","MINI","Audi","Volkswagen","Porsche","Opel","Smart"],"British":["Land Rover","Range Rover","Jaguar","Bentley","Rolls-Royce","Aston Martin","McLaren","Lotus","Vauxhall"],"Italian":["Fiat","Alfa Romeo","Ferrari","Lamborghini","Maserati","Lancia","Abarth"],"French":["Renault","Peugeot","Citroën","DS Automobiles","Alpine","Dacia"],"Swedish":["Volvo","Polestar","Koenigsegg"],"Czech/Spanish":["Škoda","SEAT","CUPRA"],"Chinese":["BYD","Geely","Chery","OMODA","JAECOO","Great Wall Motors","Haval","Tank","GWM","MG","Roewe","Maxus","SAIC","JAC","Changan","Deepal","Dongfeng","FAW","Hongqi","Bestune","BAIC","Arcfox","GAC","Aion","Lynk & Co","Zeekr","NIO","XPeng","Li Auto","Leapmotor","Xiaomi Auto","Seres","DFSK","Foton"],"Indian/Malaysian":["Tata","Mahindra","Maruti Suzuki","Proton","Perodua"],"Trucks":["Hino","UD Trucks","Fuso","Isuzu Trucks","Volvo Trucks","Scania","MAN","DAF","Iveco","Freightliner","Kenworth","Peterbilt","International Trucks","Mercedes-Benz Trucks"]};
+var T={ar:{tune:'التعديلات',home:'الرئيسية',veh:'السيارة',sym:'العلامات',obd:'الاتصال',set:'الإعدادات',search:'بحث...',none:'لم تُختر سيارة',noconn:'غير متصل',demo:'وضع تجريبي',alloff:'إطفاء الكل (All OFF)',reset:'إعادة ضبط المحاكاة (Reset)',on:'مضاءة',off:'مطفأة',lit:'المضاءة فقط',all:'الكل'},en:{tune:'Tuning',home:'Home',veh:'Vehicle',sym:'Symbols',obd:'Connection',set:'Settings',search:'Search...',none:'No vehicle selected',noconn:'Not connected',demo:'Demo Mode',alloff:'All OFF',reset:'Reset Simulation',on:'ON',off:'OFF',lit:'Lit only',all:'All'}};
+// g = glyph key. sv severity: 3 high, 2 medium, 1 info
+var Y=[
+['oil','red','ضغط زيت المحرك','Engine Oil Pressure','oil',3,'ضغط الزيت منخفض.','انخفاض مستوى الزيت، عطل مضخة الزيت أو الحساس.','أوقف المحرك بأمان وافحص مستوى الزيت. لا تواصل القيادة.'],
+['coolant','red','ارتفاع حرارة المحرك','Engine Coolant Temperature','coolant',3,'حرارة سائل التبريد مرتفعة.','نقص سائل التبريد، عطل المروحة أو الثرموستات أو المضخة.','أوقف السيارة وانتظر حتى تبرد قبل فتح غطاء الرادياتير.'],
+['battery','red','البطارية ونظام الشحن','Battery / Charging System','battery',3,'خلل في نظام الشحن.','عطل دينامو الشحن، سير، أو بطارية ضعيفة.','افحص نظام الشحن قريبًا. قلل الأحمال الكهربائية.'],
+['brake','red','نظام الفرامل','Brake System Warning','brake',3,'خلل أو انخفاض سائل الفرامل أو فرامل اليد مرفوعة.','فرامل اليد، نقص سائل الفرامل، خلل في النظام.','تأكد من فرامل اليد. إذا استمرت العلامة لا تقد السيارة وافحصها.'],
+['seatbelt','red','حزام الأمان','Seat Belt Reminder','seatbelt',2,'تذكير بربط الحزام.','حزام غير مربوط.','اربط حزام الأمان.'],
+['airbag','red','الوسائد الهوائية','Airbag / SRS','airbag',3,'خلل في نظام الوسائد الهوائية.','عطل حساس أو وحدة SRS أو الوصلات.','افحص النظام عند مختص. قد لا تعمل الوسائد.'],
+['door','red','باب مفتوح','Door Open','door',2,'أحد الأبواب غير مغلق.','باب غير مغلق جيدًا.','أغلق الأبواب جميعها.'],
+['hood','red','غطاء المحرك مفتوح','Hood Open','hood',2,'غطاء المحرك غير مغلق.','غطاء غير مثبت.','أغلق الغطاء جيدًا.'],
+['trunk','red','صندوق الأمتعة مفتوح','Trunk Open','trunk',2,'الصندوق غير مغلق.','صندوق غير مثبت.','أغلقه جيدًا.'],
+['steer','red','نظام التوجيه','Power Steering Warning','steer',3,'خلل في المقود المساعد.','عطل نظام التوجيه الكهربائي أو الهيدروليكي.','قد يثقل المقود. اركن بأمان وافحصه.'],
+['master','red','التحذير الرئيسي','Master Warning','master',3,'تنبيه عام يرافقه رسالة في الشاشة.','حسب الرسالة المعروضة.','اقرأ رسالة شاشة السيارة وتصرف بحسبها.'],
+['immo','red','الحماية ومانع التشغيل','Security / Immobilizer','immo',2,'مرتبطة بنظام مانع التشغيل.','مفتاح غير معروف أو عطل في النظام.','جرب المفتاح الاحتياطي وراجع الوكالة.'],
+['engine','orange','فحص المحرك','Check Engine / MIL','engine',2,'اكتشفت الوحدة عطلاً في المحرك أو الانبعاثات.','أعطال كثيرة: حساس أكسجين، شمعات، غطاء وقود وغيرها.','اقرأ أكواد الأعطال. إذا كانت تومض قلل السرعة وافحص فورًا.'],
+['tpms','orange','ضغط هواء الإطارات','TPMS','tpms',2,'ضغط أحد الإطارات منخفض.','تسريب أو تغير الحرارة.','افحص الضغط وعدّله.'],
+['abs','orange','نظام منع انغلاق الفرامل','ABS','abs',2,'خلل في ABS.','حساس عجلة أو وحدة ABS.','الفرامل العادية تعمل لكن دون ABS. افحصها.'],
+['tc','orange','مانع الانزلاق','Traction Control','tc',1,'التحكم بالجر يعمل أو معطل.','انزلاق العجلات أو إيقاف النظام.','قد تومض أثناء عمله وهذا طبيعي.'],
+['esc','orange','الثبات الإلكتروني','ESC / ESP','esc',2,'نظام الثبات يعمل أو فيه خلل.','حساس توجيه أو ABS أو إيقاف يدوي.','إذا بقيت ثابتة افحص النظام.'],
+['fuel','orange','انخفاض الوقود','Low Fuel','fuel',1,'مستوى الوقود منخفض.','وقود قليل.','عبّئ الوقود قريبًا.'],
+['dpf','orange','فلتر جسيمات الديزل','DPF','dpf',2,'الفلتر ممتلئ أو يحتاج تجديدًا.','قيادة قصيرة متكررة.','قد على طريق سريع لتجديد الفلتر أو راجع المختص.'],
+['glow','orange','تسخين محرك الديزل','Glow Plug','glow',1,'تسخين الشمعات قبل التشغيل.','تشغيل طبيعي في البارد، أو عطل إذا بقيت.','انتظر انطفاءها قبل التشغيل.'],
+['service','orange','موعد الصيانة','Service Reminder','service',1,'حان موعد الصيانة.','مسافة أو مدة الصيانة.','أجرِ الصيانة ثم أعد ضبط المؤشر.'],
+['trans','yellow','تحذير ناقل الحركة','Transmission Warning','trans',3,'خلل أو ارتفاع حرارة في ناقل الحركة.','سائل الناقل أو حرارة أو عطل إلكتروني.','خفف القيادة وافحص الناقل.'],
+['pad','yellow','تآكل فحمات الفرامل','Brake Pad Wear','pad',2,'الفحمات قاربت على النهاية.','تآكل طبيعي.','غيّر الفحمات قريبًا.'],
+['bulb','yellow','عطل أحد المصابيح','Bulb Failure','bulb',1,'أحد المصابيح محترق.','مصباح أو فيوز.','افحص الأنوار وغيّر المصباح.'],
+['park','yellow','المساعدة على الركن','Parking Assist','park',1,'حالة حساسات الركن.','تشغيل/إيقاف أو خلل.','نظّف الحساسات وتأكد من الإعداد.'],
+['lane','yellow','مغادرة المسار','Lane Departure Warning','lane',1,'حالة نظام المسار.','كاميرا متسخة أو خطوط غير واضحة.','نظّف الكاميرا الأمامية.'],
+['blind','yellow','مراقبة النقطة العمياء','Blind Spot Monitoring','blind',1,'حالة نظام النقطة العمياء.','تشغيل أو خلل في الرادار.','نظّف الرادار الخلفي وافحصه.'],
+['nokey','yellow','المفتاح الذكي غير موجود','Smart Key Not Detected','nokey',1,'السيارة لا تجد المفتاح الذكي.','بطارية المفتاح أو تشويش.','غيّر بطارية المفتاح أو قربه من زر التشغيل.'],
+['washer','yellow','انخفاض سائل المساحات','Washer Fluid Low','washer',1,'سائل المساحات قليل.','نقص السائل.','أضف سائل المساحات.'],
+['awd','yellow','خلل الدفع الرباعي','AWD / 4WD Warning','awd',2,'خلل في نظام الدفع الرباعي.','حساس أو قابض أو إطارات متفاوتة.','افحص النظام ولا تُحمّل السيارة.'],
+['susp','yellow','خلل التعليق','Suspension Warning','susp',2,'خلل في نظام التعليق.','تعليق هوائي أو حساس ارتفاع.','افحص التعليق.'],
+['head','green','الأنوار الأمامية','Headlights','head',1,'الأنوار الأمامية تعمل.','تشغيل عادي.','لا إجراء.'],
+['high','blue','النور العالي','High Beam','high',1,'النور العالي مشتغل.','تشغيل السائق.','أطفئه عند وجود سيارات قادمة.'],
+['tr','green','إشارة الانعطاف اليمنى','Right Turn Signal','tr',1,'إشارة اليمين تعمل.','تشغيل السائق.','لا إجراء.'],
+['tl','green','إشارة الانعطاف اليسرى','Left Turn Signal','tl',1,'إشارة اليسار تعمل.','تشغيل السائق.','لا إجراء.'],
+['cruise','green','مثبت السرعة','Cruise Control','cruise',1,'مثبت السرعة مفعّل.','تشغيل السائق.','لا إجراء.'],
+['eco','green','وضع القيادة الاقتصادي','ECO Mode','eco',1,'وضع اقتصاد الوقود.','اختيار السائق.','لا إجراء.'],
+['ss','green','التوقف والتشغيل','Start/Stop System','ss',1,'نظام إيقاف المحرك عند الوقوف.','عمل طبيعي.','لا إجراء.'],
+['cold','blue','انخفاض حرارة المحرك','Cold Engine Indicator','cold',1,'المحرك لم يسخن بعد.','تشغيل في الجو البارد.','تجنب الدوران العالي حتى تنطفئ.'],
+['pstat','white','معلومات وضع الوقوف','Parking Status','pstat',1,'حالة الوقوف P.','وضع الناقل.','لا إجراء.'],
+['keystat','green','معلومات المفتاح الذكي','Smart Key Status','keystat',1,'المفتاح الذكي متصل.','عمل طبيعي.','لا إجراء.'],
+['info','white','معلومات عامة','General Information','info',1,'رمز معلومات عام يختلف بين الشركات.','حسب السيارة.','راجع دليل السيارة.']
+];
+var CC={red:'#ff3b4e',orange:'#ffa11a',yellow:'#ffd52e',green:'#2ee59d',blue:'#3da0ff',white:'#f2f5ff'};
+var CN={red:'أحمر',orange:'برتقالي',yellow:'أصفر',green:'أخضر',blue:'أزرق',white:'أبيض'};
+var G={oil:'M2 12l3 1v4h11v-3l4-4h2M7 9h5M9 9V7M21 14c1 1.5 1 2 0 2.5',coolant:'M8 3v9a3 3 0 1 0 4 0V3zM15 8h5M15 12h5M15 16h5',battery:'M3 8h18v11H3zM7 8V6h3v2M14 8V6h3v2M7 13.5h4M15 11.5v4M13 13.5h4',brake:'M12 7v6M12 16v1M4 8a9 9 0 0 0 0 8M20 8a9 9 0 0 1 0 8M12 4a8 8 0 1 0 .01 0',seatbelt:'M12 3a2 2 0 1 0 .01 0M12 8v6l-3 6M12 11l5 4M8 8l8 8',airbag:'M7 3a2 2 0 1 0 .01 0M7 8l3 3v6M10 11h4M17 9a3 3 0 1 0 .01 0',door:'M4 20V6l8-3v17M12 3l7 2v13l-7 2M14 12h2',hood:'M3 18h18v-5l-4-3H8l-5 3zM8 10L5 5',trunk:'M3 18h18v-5l-3-4H7M18 9l3-4',steer:'M12 4a8 8 0 1 0 .01 0M12 10a2 2 0 1 0 .01 0M4 12h6M14 12h6M12 14v6',master:'M12 3L2 21h20zM12 10v5M12 18v1',immo:'M3 16h13v-3l-2-3H6l-3 3zM19 8a2 2 0 1 0 .01 0M19 10v8M19 14h2',engine:'M5 8h3V6h6v2h3l3 3v6h-3l-2 2H8l-2-2H3v-6l2-3zM9 12h6',tpms:'M7 5a9 9 0 0 0 0 14M17 5a9 9 0 0 1 0 14M12 8v5M12 16v1',abs:'T:ABS',tc:'M5 13l2-4h8l2 4v3H5zM4 21c2-2 4 2 6 0s4 2 6 0',esc:'M5 11l2-4h8l2 4v3H5zM4 20c2-2 4 2 6 0s4 2 6 0M20 9l-3 4',fuel:'M4 21V5h9v16M4 10h9M13 8l4 2v8a1.5 1.5 0 0 0 3 0V9l-2-2M3 21h11',dpf:'M3 7h18v10H3zM7 10v4M10 10v4M13 10v4M16 10v4',glow:'M3 12c0-3 3-3 3 0s3 3 3 0 3-3 3 0 3 3 3 0 3-3 3 0',service:'M14 5a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z',trans:'M12 8a4 4 0 1 0 .01 0M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',pad:'M5 7a8 8 0 0 0 0 10M19 7a8 8 0 0 1 0 10M12 8a4 4 0 1 0 .01 0',bulb:'M9 18h6M10 21h4M12 3a6 6 0 0 0-3 11v2h6v-2a6 6 0 0 0-3-11zM12 8v3',park:'T:P))',lane:'M6 20L9 4M18 20L15 4M12 6v3M12 12v3M12 17v2',blind:'M8 6h8l2 4v8H6v-8zM3 8c-1 3-1 5 0 8M21 8c1 3 1 5 0 8',nokey:'M7 12a3 3 0 1 0 .01 0M10 12h10M17 12v3M3 3l18 18',washer:'M3 16c3-8 15-8 18 0zM12 9V4M12 21c-1-1.5-1-2 0-3 1 1 1 1.5 0 3z',awd:'M8 3h8v18H8zM4 5h4v4H4zM16 5h4v4h-4zM4 15h4v4H4zM16 15h4v4h-4z',susp:'M12 3v4l-3 2 6 2-6 2 6 2-3 2v4M5 21h14',head:'M9 6c-4 0-6 3-6 6s2 6 6 6zM12 7l9 2M12 11l9 1M12 15l9 1',high:'M9 6c-4 0-6 3-6 6s2 6 6 6zM12 7h9M12 11h9M12 15h9',tr:'M14 5l7 7-7 7v-4H3V9h11z',tl:'M10 5L3 12l7 7v-4h11V9H10z',cruise:'M3 17a9 9 0 0 1 18 0M12 17l4-6',eco:'M5 19C5 9 11 4 20 4c0 9-5 15-15 15zM5 19l8-8',ss:'M12 4a8 8 0 1 0 .01 0',cold:'M8 3v9a3 3 0 1 0 4 0V3zM17 7v9M14.5 8.5l5 6M19.5 8.5l-5 6',pstat:'M12 3a9 9 0 1 0 .01 0',keystat:'M7 12a3 3 0 1 0 .01 0M10 12h10M17 12v3M20 12v2',info:'M12 3a9 9 0 1 0 .01 0M12 11v6M12 7.5v.5'};
+var TX={abs:['ABS',12.5,14,5],park:['P))',12,15,6],ss:['A',12,15.5,9],pstat:['P',12,15.5,9],cruise:['',0,0,0]};
+function icon(g,cls){var d=G[g],inner='';
+ if(d.indexOf('T:')==0){var t=d.slice(2);inner='<circle cx="12" cy="12" r="9"/><text x="12" y="'+(t=='ABS'?14.6:15.4)+'" text-anchor="middle" font-size="'+(t=='ABS'?6.2:8)+'" font-weight="700" fill="currentColor" stroke="none" font-family="sans-serif">'+t+'</text>'}
+ else{inner='<path d="'+d+'"/>';if(g=='ss')inner+='<text x="12" y="15.6" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none" font-family="sans-serif">A</text>';if(g=='pstat')inner+='<text x="12" y="15.6" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none" font-family="sans-serif">P</text>'}
+ return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+inner+'</svg>'}
+// ---------- state (persisted, no timers anywhere for symbols)
+var S={lang:'ar',tab:'home',mode:'sim',sim:{},veh:{},q:'',fc:'all',fs:'all',lit:false,open:null,vq:'',demo:true,custom:[],page:null,tn:{rpm:6500,spd:180,thr:1,pk:1,ik:1},tc:{},tw:'',th:[]};
+function ld(){try{var x=localStorage.getItem('scd');if(x){var o=JSON.parse(x);for(var k in o)S[k]=o[k]}}catch(e){}}
+function sv(){try{localStorage.setItem('scd',JSON.stringify({lang:S.lang,sim:S.sim,veh:S.veh,custom:S.custom,demo:S.demo,mode:S.mode,tn:S.tn,th:S.th}))}catch(e){}}
+ld();S.open=null;S.page=null;
+function tr(k){return T[S.lang][k]}function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function nm(y){return S.lang=='ar'?y[2]:y[3]}function nm2(y){return S.lang=='ar'?y[3]:y[2]}
+function tog(id){S.sim[id]=!S.sim[id];sv();R()}
+function alloff(){S.sim={};sv();R()}
+function vtxt(){var v=S.veh;return v.make?[v.make,v.model,v.year].filter(Boolean).join(' '):tr('none')}
+function R(){
+ document.documentElement.dir=S.lang=='ar'?'rtl':'ltr';document.documentElement.lang=S.lang;
+ var n=Object.keys(S.sim).filter(function(k){return S.sim[k]}).length;
+ $('status').innerHTML='<span class="pill '+(S.veh.make?'ok':'')+'">'+esc(vtxt())+'</span><span class="pill">'+tr('noconn')+'</span>'+(S.demo?'<span class="pill warn">'+tr('demo')+'</span>':'')+(n?'<span class="pill on">'+n+' ON</span>':'');
+ var NI={"home": "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", "veh": "M3 16h18v-4l-3-5H7l-3 5zM7 16v2M17 16v2", "sym": "M12 3L2 21h20zM12 10v5", "tune": "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M10 10v4M18 16v4", "obd": "M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0M12 12v.01M12 16v4", "set": "M12 8a4 4 0 1 0 .01 0M12 2v3M12 19v3M2 12h3M19 12h3"};var tabs=[['home','home'],['veh','veh'],['sym','sym'],['tune','tune'],['obd','obd'],['set','set']];
+ $('nav').innerHTML=tabs.map(function(t){return '<button class="'+(S.tab==t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+NI[t[0]]+'"/></svg>'+tr(t[1])+'</button>'}).join('');
+ var h='';
+ if(S.tab=='home')h=home();else if(S.tab=='veh')h=veh();else if(S.tab=='sym')h=sym();else if(S.tab=='tune')h=tune();else if(S.tab=='obd')h=obd();else h=sett();
+ if(S.open)h+=modal(S.open);
+ var f=document.activeElement&&document.activeElement.id,pos=null;
+ if(f){try{pos=document.activeElement.selectionStart}catch(e){}}
+ $('v').innerHTML=h;
+ if(f&&$(f)){$(f).focus();try{if(pos!=null)$(f).setSelectionRange(pos,pos)}catch(e){}}
+}
+function go(t,p){S.tab=t;S.page=p||null;S.open=null;R();window.scrollTo(0,0)}
+var HOME=[['Vehicle Diagnostics','تشخيص السيارة','device','obd'],['OBD Connection','الاتصال بجهاز OBD','impl','obd'],['Dashboard Symbols','علامات الطبلون','impl','sym'],['Live Engine Data','بيانات المحرك المباشرة','device','p'],['ECU Information','معلومات ECU','device','p'],['ECU Tuning','التعديلات: RPM والسرعة والاستجابة والدعسة','part','tune'],['Maintenance Tools','أدوات الصيانة','device','p'],['Fault Codes','أكواد الأعطال','device','p'],['Vehicle Compatibility','توافق السيارة','part','veh'],['Reports & History','التقارير والسجل','plan','p'],['Connected Devices','الأجهزة المتصلة','plan','p'],['Settings','الإعدادات','impl','set']];
+var HI=['M3 16h18v-4l-3-5H7l-3 5z','M5 12a7 7 0 0 1 14 0M12 12v.01','M12 3L2 21h20z','M3 17a9 9 0 0 1 18 0M12 17l4-6','M4 5h16v14H4zM9 9h6v6H9z','M4 6h10M4 12h4M12 12h8M4 18h12','M14 5a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9z','M12 3L2 21h20zM12 10v5','M5 12l4 4 10-10','M6 3h12v18H6zM9 8h6M9 12h6','M5 12a7 7 0 0 1 14 0','M12 8a4 4 0 1 0 .01 0M12 2v3M12 19v3'];
+var ST={impl:['منفّذ في هذه النسخة','ok'],part:['منفّذ جزئيًا','warn'],device:['يحتاج جهاز OBD وسيارة حقيقية','warn'],plan:['مخطط في المرحلة القادمة','']};
+function hero(){return '<div class="card hero"><svg viewBox="0 0 130 130" fill="none"><circle cx="65" cy="65" r="56" stroke="#1f2a40" stroke-width="6"/><path d="M20 98A56 56 0 1 1 110 98" stroke="#2d8cff" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 7"/><g stroke="#7db8ff" stroke-width="2" stroke-linecap="round"><line x1="65" y1="12" x2="65" y2="19" transform="rotate(-120 65 65)"/><line x1="65" y1="12" x2="65" y2="19" transform="rotate(-90 65 65)"/><line x1="65" y1="12" x2="65" y2="19" transform="rotate(-60 65 65)"/><line x1="65" y1="12" x2="65" y2="19" transform="rotate(-30 65 65)"/><line x1="65" y1="12" x2="65" y2="19" transform="rotate(0 65 65)"/><line x1="65" y1="12" x2="65" y2="19" transform="rotate(30 65 65)"/><line x1="65" y1="12" x2="65" y2="19" transform="rotate(60 65 65)"/><line x1="65" y1="12" x2="65" y2="19" transform="rotate(90 65 65)"/><line x1="65" y1="12" x2="65" y2="19" transform="rotate(120 65 65)"/></g><text x="65" y="72" text-anchor="middle" fill="#e8eefc" font-size="22" font-weight="700" font-family="sans-serif">—</text><text x="65" y="90" text-anchor="middle" fill="#8793ad" font-size="9" font-family="sans-serif">RPM</text></svg><div style="flex:1;min-width:180px"><div style="font-size:19px;font-weight:700">'+esc(vtxt())+'</div><div class="dim">'+tr('noconn')+'. لا تُعرض قراءات إلا من سيارة حقيقية.</div><div class="row" style="margin-top:10px"><button onclick="go(\'veh\')">اختر السيارة</button><button class="o" onclick="go(\'tune\')">التعديلات</button></div></div></div>'}
+function home(){
+ if(S.page!=null){var c=HOME[S.page];return '<div class="card"><button class="o" onclick="go(\'home\')">←</button><h2>'+c[0]+' · '+c[1]+'</h2><span class="pill '+ST[c[2]][1]+'">'+ST[c[2]][0]+'</span><p class="dim">'+(c[2]=='device'?'هذه الوظيفة تقرأ بيانات حقيقية من السيارة، ولا يعرض التطبيق قيمًا مصطنعة بدلها. تُنفّذ في نسخة أندرويد (المرحلة الرابعة وما بعدها) وتحتاج محول OBD متوافقًا.':'مخططة في مراحل التنفيذ القادمة.')+'</p></div>'}
+ return hero()+'<div class="banner no">النسخة الأولى: اختيار السيارة، علامات الطبلون مع محاكاة ON/OFF مستمرة، وفصل واضح بين Simulation وLive Vehicle وCluster Test.</div><div class="grid home">'+HOME.map(function(c,i){var s=ST[c[2]];return '<div class="card tile" onclick="'+(c[3]=='p'?'go(\'home\','+i+')':'go(\''+c[3]+'\')')+'"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+HI[i]+'"/></svg></span><div><b>'+c[1]+'</b><span class="dim">'+c[0]+'</span><br><span class="pill '+s[1]+'" style="margin-top:6px;display:inline-block">'+s[0]+'</span></div></div>'}).join('')+'</div>'}
+function veh(){var v=S.veh,q=S.vq.toLowerCase(),h='<div class="card"><b>'+esc(vtxt())+'</b><div class="dim">لا توجد بيانات توافق مؤكدة لأي سيارة في قاعدة البيانات الحالية. التوافق يُضاف فقط عند التحقق منه.</div></div><h2>1. الشركة / Make</h2><input id="vq" placeholder="'+tr('search')+'" value="'+esc(S.vq)+'" oninput="S.vq=this.value;R()">';
+ for(var g in M){var l=M[g].filter(function(x){return !q||x.toLowerCase().indexOf(q)>-1});if(!l.length)continue;h+='<div class="dim" style="margin-top:10px">'+g+'</div><div class="row" style="margin-top:4px">'+l.map(function(x){return '<button class="o chip '+(v.make==x?'sel':'')+'" onclick="pick(\''+x.replace(/'/g,"\\'")+'\')">'+x+'</button>'}).join('')+'</div>'}
+ if(v.make){h+='<h2>2. الطراز، السنة، والتفاصيل</h2><div class="card"><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr))">'+[['model','Model / الطراز'],['year','Year / السنة'],['trim','Trim / الفئة'],['engine','Engine Type / نوع المحرك'],['cap','Capacity / السعة'],['fuel','Fuel / الوقود'],['gear','Transmission / الناقل'],['drive','Drivetrain / الدفع'],['vin','VIN']].map(function(f){return '<div><label class="dim" for="f_'+f[0]+'">'+f[1]+'</label><input id="f_'+f[0]+'" value="'+esc(v[f[0]]||'')+'" oninput="S.veh.'+f[0]+'=this.value;sv();stat()"></div>'}).join('')+'</div><p class="dim">الحقول تُدخل يدويًا ولا تُملأ بأي توافق وهمي. بيانات هذه السيارة <b>غير مؤكدة</b> إلى أن يتحقق منها المستخدم أو قاعدة بيانات موثقة.</p></div>'}
+ return h}
+function stat(){var n=Object.keys(S.sim).filter(function(k){return S.sim[k]}).length;$('status').firstChild.textContent=vtxt()}
+function pick(x){S.veh={make:x};sv();R()}
+function sym(){
+ var L=Y.filter(function(y){var q=S.q.toLowerCase();return(!q||y[2].indexOf(S.q)>-1||y[3].toLowerCase().indexOf(q)>-1)&&(S.fc=='all'||y[1]==S.fc)&&(S.fs=='all'||String(y[5])==S.fs)&&(!S.lit||S.sim[y[0]])});
+ var h='<div class="row" style="margin-bottom:8px">'+[['sim','Simulation'],['live','Live Vehicle'],['cluster','Cluster Test']].map(function(m){return '<button class="o '+(S.mode==m[0]?'sel':'')+'" onclick="S.mode=\''+m[0]+'\';sv();R()">'+m[1]+'</button>'}).join('')+'</div>';
+ if(S.mode=='sim'){h+='<div class="banner sim"><b>Simulation:</b> محاكاة داخل التطبيق فقط. لا تُرسل أي أمر للسيارة، ولا تعني وجود عطل أو إصلاحه. العلامة تبقى مضاءة حتى تضغط عليها مرة ثانية.</div>'}
+ else if(S.mode=='live'){return h+'<div class="banner no"><b>Live Vehicle:</b> يعرض علامات العطل الحقيقية المرتبطة بأكواد DTC المقروءة من السيارة. لا يوجد جهاز OBD متصل، ولا تُعرض أي حالة هنا. (يُنفّذ مع طبقة OBD في نسخة أندرويد.)</div>'}
+ else{return h+'<div class="banner no"><b>Cluster Test:</b> اختبار حقيقي للوحة العدادات بوظائف موثقة تدعمها السيارة فقط. غير متاح: لا يوجد جهاز متصل ولا ملف دعم موثّق لسيارة مختارة. لن يدّعي التطبيق إضاءة العلامة قبل تأكد استجابة السيارة. تنفيذ هذا الوضع في نسخة أندرويد.</div>'}
+ h+='<div class="row" style="margin-bottom:8px"><button onclick="alloff()">'+tr('alloff')+'</button><button class="o" onclick="if(confirm_ok())alloff()">'+tr('reset')+'</button></div>';
+ h+='<input id="sq" placeholder="'+tr('search')+' (عربي / English)" value="'+esc(S.q)+'" oninput="S.q=this.value;R()"><div class="row" style="margin:8px 0">'+
+ ['all','red','orange','yellow','green','blue','white'].map(function(c){return '<button class="o chip '+(S.fc==c?'sel':'')+'" onclick="S.fc=\''+c+'\';R()">'+(c=='all'?tr('all'):(S.lang=='ar'?CN[c]:c))+'</button>'}).join('')+'</div><div class="row" style="margin-bottom:10px">'+
+ [['all',tr('all')],['3','Severity 3'],['2','Severity 2'],['1','Severity 1']].map(function(c){return '<button class="o chip '+(S.fs==c[0]?'sel':'')+'" onclick="S.fs=\''+c[0]+'\';R()">'+c[1]+'</button>'}).join('')+'<button class="o chip '+(S.lit?'sel':'')+'" onclick="S.lit=!S.lit;R()">'+tr('lit')+'</button></div>';
+ h+='<div class="grid">'+L.map(function(y){var on=!!S.sim[y[0]];return '<button class="sym '+(on?'on':'')+'" style="--c:'+CC[y[1]]+';color:'+(on?CC[y[1]]:'')+'" aria-pressed="'+on+'" onclick="tog(\''+y[0]+'\')"><span class="st">'+(on?tr('on'):tr('off'))+'</span>'+icon(y[4])+'<div class="n">'+nm(y)+'</div><div class="e">'+nm2(y)+'</div></button>'}).join('')+'</div>';
+ if(!L.length)h+='<p class="dim">لا نتائج.</p>';
+ h+='<p class="dim" style="margin-top:12px">الضغط على العلامة يبدّل ON/OFF. لعرض التفاصيل اختر العلامة من القائمة:</p><div class="row">'+L.slice(0,0).join('')+'<select id="dsel" onchange="S.open=this.value;R()"><option value="">التفاصيل / Details...</option>'+L.map(function(y){return '<option value="'+y[0]+'">'+nm(y)+'</option>'}).join('')+'</select></div>';
+ return h}
+function confirm_ok(){return true}
+function modal(id){var y=Y.filter(function(z){return z[0]==id})[0],on=!!S.sim[id],sev=['','Info','Medium','High'][y[5]];
+ return '<div class="modal" onclick="if(event.target==this){S.open=null;R()}"><div class="card" style="--c:'+CC[y[1]]+'">'+icon(y[4],'big '+(on?'on':''))+'<h2 style="text-align:center">'+y[2]+'<br><span class="dim">'+y[3]+'</span></h2><table><tr><th>اللون</th><td>'+CN[y[1]]+' / '+y[1]+'</td></tr><tr><th>الخطورة</th><td>'+sev+'</td></tr><tr><th>الوظيفة</th><td>'+y[6]+'</td></tr><tr><th>الأسباب المحتملة</th><td>'+y[7]+'</td></tr><tr><th>الإجراء</th><td>'+y[8]+'</td></tr><tr><th>النطاق</th><td>رمز عام (شكل الرمز قد يختلف بين الشركات). الشركات والطرازات: غير محددة، لا توجد بيانات موثقة.</td></tr><tr><th>النوع</th><td>رسم مبسط داخل التطبيق، حالته: محاكاة</td></tr></table><div class="row" style="margin-top:10px"><button onclick="tog(\''+id+'\')">'+(on?'OFF':'ON')+' (حاليًا: '+(on?tr('on'):tr('off'))+')</button><button class="o" onclick="S.open=null;R()">إغلاق</button></div></div></div>'}
+
+var PK=[['Eco','اقتصادي',1.5],['Normal','عادي',1],['Sport','رياضي',.7]];
+var THR=['اقتصادي','عادي','رياضي','رياضي+'];
+function curve(k){var pts=[];for(var i=0;i<=20;i++){var x=i/20;pts.push((10+x*180).toFixed(1)+','+(110-Math.pow(x,k)*100).toFixed(1))}return '<svg viewBox="0 0 200 120" style="width:100%;max-width:340px"><rect x="10" y="10" width="180" height="100" fill="none" stroke="#232b3b"/><line x1="10" y1="110" x2="190" y2="10" stroke="#232b3b" stroke-dasharray="3 4"/><polyline points="'+pts.join(' ')+'" fill="none" stroke="#2d8cff" stroke-width="2.5"/><text x="100" y="119" text-anchor="middle" fill="#8793ad" font-size="8" font-family="sans-serif">Pedal / الدعسة</text><text x="4" y="60" fill="#8793ad" font-size="8" font-family="sans-serif" transform="rotate(-90 6 60)">Throttle</text></svg>'}
+function tset(k,v){S.tn[k]=v;sv();R()}
+function tchk(k,c){S.tc[k]=c;R()}
+function tapply(){var w=S.tw.trim();var ok=['eng','bat','bak','veh','dev'].every(function(k){return S.tc[k]});
+ if(!ok)return;if(w!=='أوافق')return;
+ S.th.unshift({t:new Date().toLocaleString('ar-SA'),rpm:S.tn.rpm,spd:S.tn.spd,thr:THR[S.tn.thr],pk:PK[S.tn.pk][1]});S.th=S.th.slice(0,20);S.tw='';sv();R()}
+function tune(){var n=S.tn,ready=['eng','bat','bak','veh','dev'].every(function(k){return S.tc[k]})&&S.tw.trim()==='أوافق';
+ var h='<div class="banner sim"><b>محاكاة:</b> هذه الصفحة لا تكتب شيئًا في أي سيارة. تعرض الشكل وسير العملية والحمايات. التنفيذ الحقيقي يتطلب سيارة مؤكدة التوافق وأداة مصرّح بها.</div>';
+ h+='<div class="card"><b>حالة الدعم لسيارتك</b><div class="dim">'+esc(vtxt())+'</div><table><tr><th>الوظيفة</th><th>الحالة</th></tr><tr><td>حد الدوران RPM</td><td><span class="pill warn">غير مؤكد</span></td></tr><tr><td>فتح/رفع حد السرعة</td><td><span class="pill warn">غير مؤكد</span></td></tr><tr><td>استجابة المحرك</td><td><span class="pill warn">غير مؤكد</span></td></tr><tr><td>خريطة الدعسة</td><td><span class="pill warn">غير مؤكد</span></td></tr></table><p class="dim">كل هذه القيم محفوظة في معايرة وحدة المحرك (ECU). أغلب السيارات لا تسمح بتغييرها عبر جهاز ELM327 العادي، وتحتاج أدوات برمجة متخصصة وملف معايرة موثق لنفس السيارة. لا يعرض التطبيق زر تنفيذ حقيقي إلا لسيارة ثبت دعمها.</p></div>';
+ h+='<h2>حد الدوران RPM</h2><div class="card"><div class="row" style="justify-content:space-between"><span>القيمة المحاكاة</span><b>'+n.rpm+' rpm</b></div><input type="range" min="3000" max="9000" step="100" value="'+n.rpm+'" oninput="tset(\'rpm\',+this.value)"><div class="dim">الحد الذي تضعه الشركة يحمي المحرك وناقل الحركة. رفعه فوقه قد يتلف المحرك.</div>'+(n.rpm>7000?'<div class="warnbox" style="margin-top:8px">القيمة مرتفعة جدًا ولن يسمح التطبيق بها على سيارة حقيقية دون حد موثق من الشركة.</div>':'')+'</div>';
+ h+='<h2>حد السرعة</h2><div class="card"><div class="row" style="justify-content:space-between"><span>القيمة المحاكاة</span><b>'+n.spd+' كم/س</b></div><input type="range" min="100" max="300" step="5" value="'+n.spd+'" oninput="tset(\'spd\',+this.value)"><div class="dim">محدد السرعة يرتبط بتصنيف الإطارات والأمان وأنظمة المرور. التطبيق لا يعطّل الحماية من السرعة غير الآمنة.</div>'+(n.spd>200?'<div class="warnbox" style="margin-top:8px">أعلى من 200 كم/س: يتجاوز غالبًا حدود الإطارات ونظام الفرامل ويخالف الأنظمة.</div>':'')+'</div>';
+ h+='<h2>استجابة المحرك</h2><div class="card"><div class="seg">'+THR.map(function(x,i){return '<button class="o '+(n.thr==i?'sel':'')+'" onclick="tset(\'thr\','+i+')">'+x+'</button>'}).join('')+'</div><div class="dim" style="margin-top:6px">مستوى حدّة استجابة دواسة الوقود.</div></div>';
+ h+='<h2>الدعسة / خريطة الدواسة</h2><div class="card"><div class="seg">'+PK.map(function(x,i){return '<button class="o '+(n.pk==i?'sel':'')+'" onclick="tset(\'pk\','+i+')">'+x[1]+' · '+x[0]+'</button>'}).join('')+'</div>'+curve(PK[n.pk][2])+'<div class="dim">المنحنى يوضح نسبة فتح الخانق مقابل ضغط الدواسة. المنحنى الرياضي يعطي استجابة أسرع في بداية الدواسة.</div></div>';
+ h+='<h2>تنفيذ (محاكاة)</h2><div class="card"><div class="dim">الشروط التي يفرضها التطبيق قبل أي كتابة حقيقية:</div>'+[['eng','المحرك مطفي والإشعال ON'],['bat','جهد البطارية 12 فولت أو أعلى ومستقر'],['bak','نسخة احتياطية من المعايرة الأصلية'],['veh','التوافق مؤكد للسيارة ووحدة ECU'],['dev','أداة الاتصال مصرّح بها وتدعم هذه الوظيفة']].map(function(c){return '<label class="row" style="margin:6px 0"><input type="checkbox" style="width:auto" '+(S.tc[c[0]]?'checked':'')+' onchange="tchk(\''+c[0]+'\',this.checked)"> '+c[1]+'</label>'}).join('')+'<input id="tw" placeholder="اكتب: أوافق" value="'+esc(S.tw)+'" oninput="S.tw=this.value;R()" style="margin:8px 0"><div class="row"><button '+(ready?'':'disabled')+' onclick="tapply()">تطبيق (محاكاة)</button><button class="o" onclick="S.tn={rpm:6500,spd:180,thr:1,pk:1};S.tc={};S.tw=\'\';sv();R()">استرجاع الأصلي</button></div></div>';
+ h+='<h2>السجل</h2>'+(S.th.length?S.th.map(function(x){return '<div class="card" style="margin-bottom:8px"><span class="pill warn">محاكاة</span> '+x.t+'<div class="dim">RPM '+x.rpm+' · سرعة '+x.spd+' · استجابة '+x.thr+' · دعسة '+x.pk+'</div></div>'}).join(''):'<div class="dim">لا عمليات.</div>');
+ return h}
+function obd(){return '<div class="card"><b>OBD Connection</b><div class="banner no">غير متصل. لا يعرض التطبيق Connected إلا بعد نجاح اتصال حقيقي، وهذا متصفح ويب بدون وصول لأجهزة OBD. الاتصال الحقيقي (Bluetooth / BLE / WiFi / USB) في نسخة أندرويد.</div><table><tr><th>Bluetooth Classic</th><td>أندرويد</td></tr><tr><th>BLE</th><td>أندرويد وآيفون</td></tr><tr><th>Wi-Fi</th><td>أندرويد وآيفون</td></tr><tr><th>USB</th><td>حسب الجهاز والتعريفات</td></tr></table><p class="dim">أجهزة OBD العامة غالبًا تدعم قراءة البيانات والأعطال فقط. وظائف الشركة المصنعة تحتاج أدوات ومواصفات خاصة. التطبيق لا يفترض دعم كل محوّل أو بروتوكول.</p><label class="row"><input type="checkbox" style="width:auto" '+(S.demo?'checked':'')+' onchange="S.demo=this.checked;sv();R()"> Demo Mode (بيانات محاكاة، تُعلَّم دائمًا بأنها غير حقيقية)</label></div>'}
+function sett(){return '<div class="card"><b>اللغة / Language</b><div class="row" style="margin:8px 0"><button class="o '+(S.lang=='ar'?'sel':'')+'" onclick="S.lang=\'ar\';sv();R()">العربية</button><button class="o '+(S.lang=='en'?'sel':'')+'" onclick="S.lang=\'en\';sv();R()">English</button></div></div><h2>حالة التنفيذ</h2><div class="card"><table><tr><th>منفّذ</th><td>اختيار الشركة، علامات الطبلون (42) برسم SVG وبحث وفلترة وتفاصيل، محاكاة ON/OFF مستمرة بلا مؤقتات، All OFF/Reset، فصل الأوضاع الثلاثة، عربي/إنجليزي.</td></tr><tr><th>يحتاج جهازًا حقيقيًا</th><td>OBD، DTC، Live Data، ECU، وظائف الصيانة، Cluster Test.</td></tr><tr><th>لم يُنفّذ بعد</th><td>قاعدة طرازات موثقة، تقارير PDF، اختبارات، نسخة أندرويد.</td></tr><tr><th>مُختبر فعليًا</th><td>لا سيارات ولا أجهزة. المحاكاة فقط.</td></tr></table><p class="dim">الرموز مرسومة بشكل مبسط وأصلي وليست نسخًا حرفيًا من رموز ISO، ومعاني العلامات عامة وتختلف أحيانًا بين الشركات.</p></div>'}
+R();
+</script>
+</body></html>
