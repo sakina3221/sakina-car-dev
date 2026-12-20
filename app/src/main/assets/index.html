@@ -116,10 +116,10 @@ function icon(g,cls){var d=G[g],inner='';
  else{inner='<path d="'+d+'"/>';if(g=='ss')inner+='<text x="12" y="15.6" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none" font-family="sans-serif">A</text>';if(g=='pstat')inner+='<text x="12" y="15.6" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor" stroke="none" font-family="sans-serif">P</text>'}
  return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+inner+'</svg>'}
 // ---------- state (persisted, no timers anywhere for symbols)
-var S={lang:'ar',tab:'home',mode:'sim',sim:{},veh:{},q:'',fc:'all',fs:'all',lit:false,open:null,vq:'',demo:true,custom:[],page:null,tn:{rpm:6500,spd:180,thr:1,pk:1,ik:1},tc:{},tw:'',th:[]};
+var S={lang:'ar',tab:'home',mode:'sim',sim:{},veh:{},q:'',fc:'all',fs:'all',lit:false,open:null,vq:'',demo:true,custom:[],page:null,tn:{rpm:6500,spd:180,thr:1,pk:1,ik:1},tc:{},tw:'',th:[],c:{on:false},lc:{},sc:{},h2:[],msg:'',lamp:null,adv:false};
 function ld(){try{var x=localStorage.getItem('scd');if(x){var o=JSON.parse(x);for(var k in o)S[k]=o[k]}}catch(e){}}
-function sv(){try{localStorage.setItem('scd',JSON.stringify({lang:S.lang,sim:S.sim,veh:S.veh,custom:S.custom,demo:S.demo,mode:S.mode,tn:S.tn,th:S.th}))}catch(e){}}
-ld();S.open=null;S.page=null;
+function sv(){try{localStorage.setItem('scd',JSON.stringify({lang:S.lang,sim:S.sim,veh:S.veh,custom:S.custom,demo:S.demo,mode:S.mode,tn:S.tn,th:S.th,lc:S.lc,sc:S.sc,h2:S.h2}))}catch(e){}}
+ld();S.open=null;S.page=null;S.c={on:false};S.msg='';S.lamp=null;
 function tr(k){return T[S.lang][k]}function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function nm(y){return S.lang=='ar'?y[2]:y[3]}function nm2(y){return S.lang=='ar'?y[3]:y[2]}
@@ -129,12 +129,12 @@ function vtxt(){var v=S.veh;return v.make?[v.make,v.model,v.year].filter(Boolean
 function R(){
  document.documentElement.dir=S.lang=='ar'?'rtl':'ltr';document.documentElement.lang=S.lang;
  var n=Object.keys(S.sim).filter(function(k){return S.sim[k]}).length;
- $('status').innerHTML='<span class="pill '+(S.veh.make?'ok':'')+'">'+esc(vtxt())+'</span><span class="pill">'+tr('noconn')+'</span>'+(S.demo?'<span class="pill warn">'+tr('demo')+'</span>':'')+(n?'<span class="pill on">'+n+' ON</span>':'');
+ $('status').innerHTML='<span class="pill '+(S.veh.make?'ok':'')+'">'+esc(vtxt())+'</span><span class="pill '+(S.c.on?'ok':'')+'">'+(S.c.on?'متصل':tr('noconn'))+'</span>'+(S.demo&&!window.Android?'<span class="pill warn">'+tr('demo')+'</span>':'')+(n?'<span class="pill on">'+n+' ON</span>':'');
  var NI={"home": "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z", "veh": "M3 16h18v-4l-3-5H7l-3 5zM7 16v2M17 16v2", "sym": "M12 3L2 21h20zM12 10v5", "tune": "M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M10 10v4M18 16v4", "obd": "M5 12a7 7 0 0 1 14 0M8 12a4 4 0 0 1 8 0M12 12v.01M12 16v4", "set": "M12 8a4 4 0 1 0 .01 0M12 2v3M12 19v3M2 12h3M19 12h3"};var tabs=[['home','home'],['veh','veh'],['sym','sym'],['tune','tune'],['obd','obd'],['set','set']];
  $('nav').innerHTML=tabs.map(function(t){return '<button class="'+(S.tab==t[0]?'on':'')+'" onclick="go(\''+t[0]+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+NI[t[0]]+'"/></svg>'+tr(t[1])+'</button>'}).join('');
  var h='';
  if(S.tab=='home')h=home();else if(S.tab=='veh')h=veh();else if(S.tab=='sym')h=sym();else if(S.tab=='tune')h=tune();else if(S.tab=='obd')h=obd();else h=sett();
- if(S.open)h+=modal(S.open);
+ if(S.open)h+=modal(S.open);if(S.lamp)h+=lampModal();if(S.map)h+=mapModal();if(S.msg)h='<div class="warnbox" style="margin-bottom:10px" onclick="S.msg=\'\';R()">'+esc(S.msg)+' <span class="dim">(اضغط للإغلاق)</span></div>'+h;
  var f=document.activeElement&&document.activeElement.id,pos=null;
  if(f){try{pos=document.activeElement.selectionStart}catch(e){}}
  $('v').innerHTML=h;
@@ -159,7 +159,7 @@ function sym(){
  var h='<div class="row" style="margin-bottom:8px">'+[['sim','Simulation'],['live','Live Vehicle'],['cluster','Cluster Test']].map(function(m){return '<button class="o '+(S.mode==m[0]?'sel':'')+'" onclick="S.mode=\''+m[0]+'\';sv();R()">'+m[1]+'</button>'}).join('')+'</div>';
  if(S.mode=='sim'){h+='<div class="banner sim"><b>Simulation:</b> محاكاة داخل التطبيق فقط. لا تُرسل أي أمر للسيارة، ولا تعني وجود عطل أو إصلاحه. العلامة تبقى مضاءة حتى تضغط عليها مرة ثانية.</div>'}
  else if(S.mode=='live'){return h+'<div class="banner no"><b>Live Vehicle:</b> يعرض علامات العطل الحقيقية المرتبطة بأكواد DTC المقروءة من السيارة. لا يوجد جهاز OBD متصل، ولا تُعرض أي حالة هنا. (يُنفّذ مع طبقة OBD في نسخة أندرويد.)</div>'}
- else{return h+'<div class="banner no"><b>Cluster Test:</b> اختبار حقيقي للوحة العدادات بوظائف موثقة تدعمها السيارة فقط. غير متاح: لا يوجد جهاز متصل ولا ملف دعم موثّق لسيارة مختارة. لن يدّعي التطبيق إضاءة العلامة قبل تأكد استجابة السيارة. تنفيذ هذا الوضع في نسخة أندرويد.</div>'}
+ else{return h+clusterPage()}
  h+='<div class="row" style="margin-bottom:8px"><button onclick="alloff()">'+tr('alloff')+'</button><button class="o" onclick="if(confirm_ok())alloff()">'+tr('reset')+'</button></div>';
  h+='<input id="sq" placeholder="'+tr('search')+' (عربي / English)" value="'+esc(S.q)+'" oninput="S.q=this.value;R()"><div class="row" style="margin:8px 0">'+
  ['all','red','orange','yellow','green','blue','white'].map(function(c){return '<button class="o chip '+(S.fc==c?'sel':'')+'" onclick="S.fc=\''+c+'\';R()">'+(c=='all'?tr('all'):(S.lang=='ar'?CN[c]:c))+'</button>'}).join('')+'</div><div class="row" style="margin-bottom:10px">'+
@@ -180,7 +180,7 @@ function tchk(k,c){S.tc[k]=c;R()}
 function tapply(){var w=S.tw.trim();var ok=['eng','bat','bak','veh','dev'].every(function(k){return S.tc[k]});
  if(!ok)return;if(w!=='أوافق')return;
  S.th.unshift({t:new Date().toLocaleString('ar-SA'),rpm:S.tn.rpm,spd:S.tn.spd,thr:THR[S.tn.thr],pk:PK[S.tn.pk][1]});S.th=S.th.slice(0,20);S.tw='';sv();R()}
-function tune(){var n=S.tn,ready=['eng','bat','bak','veh','dev'].every(function(k){return S.tc[k]})&&S.tw.trim()==='أوافق';
+function tuneSim(){var n=S.tn,ready=['eng','bat','bak','veh','dev'].every(function(k){return S.tc[k]})&&S.tw.trim()==='أوافق';
  var h='<div class="banner sim"><b>محاكاة:</b> هذه الصفحة لا تكتب شيئًا في أي سيارة. تعرض الشكل وسير العملية والحمايات. التنفيذ الحقيقي يتطلب سيارة مؤكدة التوافق وأداة مصرّح بها.</div>';
  h+='<div class="card"><b>حالة الدعم لسيارتك</b><div class="dim">'+esc(vtxt())+'</div><table><tr><th>الوظيفة</th><th>الحالة</th></tr><tr><td>حد الدوران RPM</td><td><span class="pill warn">غير مؤكد</span></td></tr><tr><td>فتح/رفع حد السرعة</td><td><span class="pill warn">غير مؤكد</span></td></tr><tr><td>استجابة المحرك</td><td><span class="pill warn">غير مؤكد</span></td></tr><tr><td>خريطة الدعسة</td><td><span class="pill warn">غير مؤكد</span></td></tr></table><p class="dim">كل هذه القيم محفوظة في معايرة وحدة المحرك (ECU). أغلب السيارات لا تسمح بتغييرها عبر جهاز ELM327 العادي، وتحتاج أدوات برمجة متخصصة وملف معايرة موثق لنفس السيارة. لا يعرض التطبيق زر تنفيذ حقيقي إلا لسيارة ثبت دعمها.</p></div>';
  h+='<h2>حد الدوران RPM</h2><div class="card"><div class="row" style="justify-content:space-between"><span>القيمة المحاكاة</span><b>'+n.rpm+' rpm</b></div><input type="range" min="3000" max="9000" step="100" value="'+n.rpm+'" oninput="tset(\'rpm\',+this.value)"><div class="dim">الحد الذي تضعه الشركة يحمي المحرك وناقل الحركة. رفعه فوقه قد يتلف المحرك.</div>'+(n.rpm>7000?'<div class="warnbox" style="margin-top:8px">القيمة مرتفعة جدًا ولن يسمح التطبيق بها على سيارة حقيقية دون حد موثق من الشركة.</div>':'')+'</div>';
@@ -190,7 +190,94 @@ function tune(){var n=S.tn,ready=['eng','bat','bak','veh','dev'].every(function(
  h+='<h2>تنفيذ (محاكاة)</h2><div class="card"><div class="dim">الشروط التي يفرضها التطبيق قبل أي كتابة حقيقية:</div>'+[['eng','المحرك مطفي والإشعال ON'],['bat','جهد البطارية 12 فولت أو أعلى ومستقر'],['bak','نسخة احتياطية من المعايرة الأصلية'],['veh','التوافق مؤكد للسيارة ووحدة ECU'],['dev','أداة الاتصال مصرّح بها وتدعم هذه الوظيفة']].map(function(c){return '<label class="row" style="margin:6px 0"><input type="checkbox" style="width:auto" '+(S.tc[c[0]]?'checked':'')+' onchange="tchk(\''+c[0]+'\',this.checked)"> '+c[1]+'</label>'}).join('')+'<input id="tw" placeholder="اكتب: أوافق" value="'+esc(S.tw)+'" oninput="S.tw=this.value;R()" style="margin:8px 0"><div class="row"><button '+(ready?'':'disabled')+' onclick="tapply()">تطبيق (محاكاة)</button><button class="o" onclick="S.tn={rpm:6500,spd:180,thr:1,pk:1};S.tc={};S.tw=\'\';sv();R()">استرجاع الأصلي</button></div></div>';
  h+='<h2>السجل</h2>'+(S.th.length?S.th.map(function(x){return '<div class="card" style="margin-bottom:8px"><span class="pill warn">محاكاة</span> '+x.t+'<div class="dim">RPM '+x.rpm+' · سرعة '+x.spd+' · استجابة '+x.thr+' · دعسة '+x.pk+'</div></div>'}).join(''):'<div class="dim">لا عمليات.</div>');
  return h}
-function obd(){return '<div class="card"><b>OBD Connection</b><div class="banner no">غير متصل. لا يعرض التطبيق Connected إلا بعد نجاح اتصال حقيقي، وهذا متصفح ويب بدون وصول لأجهزة OBD. الاتصال الحقيقي (Bluetooth / BLE / WiFi / USB) في نسخة أندرويد.</div><table><tr><th>Bluetooth Classic</th><td>أندرويد</td></tr><tr><th>BLE</th><td>أندرويد وآيفون</td></tr><tr><th>Wi-Fi</th><td>أندرويد وآيفون</td></tr><tr><th>USB</th><td>حسب الجهاز والتعريفات</td></tr></table><p class="dim">أجهزة OBD العامة غالبًا تدعم قراءة البيانات والأعطال فقط. وظائف الشركة المصنعة تحتاج أدوات ومواصفات خاصة. التطبيق لا يفترض دعم كل محوّل أو بروتوكول.</p><label class="row"><input type="checkbox" style="width:auto" '+(S.demo?'checked':'')+' onchange="S.demo=this.checked;sv();R()"> Demo Mode (بيانات محاكاة، تُعلَّم دائمًا بأنها غير حقيقية)</label></div>'}
+
+// ======================= Real OBD (works only inside the Android app) =======================
+var NAT=!!window.Android,PEND={},NID=0,LT=null;
+window.__nr=function(id,r){var f=PEND[id];delete PEND[id];if(f)f(r)};
+function nat(m,a){return new Promise(function(res){if(!NAT)return res({ok:false,err:'متاح داخل تطبيق أندرويد فقط'});var id='n'+(++NID);PEND[id]=res;try{Android.call(id,m,JSON.stringify(a||{}))}catch(e){delete PEND[id];res({ok:false,err:String(e)})}})}
+function say(m){S.msg=m;R()}
+function mk(){return(S.veh.make||'').toLowerCase()}
+function needMake(){if(!S.veh.make){say('اختر الشركة أولًا من تبويب السيارة.');return true}return false}
+var WMI={Toyota:['JT','4T','5T','2T','MR0','SB1','VNK','NMT','AHT'],Hyundai:['KMH','KMF','KMC','5NP','5NM','5NT','MAL','NLH','TMA','KM8','KMJ']};
+function makeFromVin(v){if(!v)return null;v=v.toUpperCase();for(var k in WMI)if(WMI[k].some(function(w){return v.indexOf(w)==0}))return k;return null}
+function setBusy(b){S.c.busy=b;if(S.tab=='obd'||S.tab=='tune')R()}
+function afterConnect(r){setBusy(false);if(!r.ok)return say('فشل الاتصال: '+r.err);S.c={on:true,info:r.info,volts:r.volts,vin:r.vin,devs:[]};var m=makeFromVin(r.vin);if(m&&!S.veh.make){S.veh.make=m;sv()}R()}
+function cWifi(){setBusy(true);nat('connectWifi',{host:$('wh').value,port:+$('wp').value||35000}).then(afterConnect)}
+function cScan(){S.c.scanning=true;R();nat('scan').then(function(r){S.c.scanning=false;if(!r.ok){say(r.err);return}S.c.devs=r.devices;if(!r.devices.length)S.msg='ما لقيت أجهزة. تأكد أن الجهاز مشغّل وأنه BLE.';R()})}
+function cBle(a){setBusy(true);nat('connectBle',{addr:a}).then(afterConnect)}
+function cOff(){stopLive();nat('disconnect').then(function(){S.c={on:false};R()})}
+function liveHtml(){var v=S.c.live;if(!v)return '<div class="dim">اضغط «بدء» لقراءة البيانات من السيارة.</div>';
+ var F=[['rpm','RPM',''],['speed','السرعة','كم/س'],['coolant','حرارة المحرك','°C'],['intake','حرارة الهواء','°C'],['throttle','الخانق','%'],['load','حمل المحرك','%'],['volts','الجهد','V']];
+ return '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr))">'+F.map(function(f){var x=v[f[0]];return '<div class="card"><div class="dim">'+f[1]+'</div><div style="font-size:22px;font-weight:700">'+(x==null?'—':x)+' <span class="dim">'+(x==null?'':f[2])+'</span></div></div>'}).join('')+'</div><div class="dim" style="margin-top:6px">الخانة «—» تعني أن السيارة لم ترسل هذه القيمة.</div>'}
+function stopLive(){if(LT){clearInterval(LT);LT=null}S.c.liveOn=false}
+var LB=false;
+function pollLive(){if(LB)return;LB=true;nat('live').then(function(r){LB=false;if(!r.ok){stopLive();say(r.err);return}S.c.live=r.v;var e=$('live');if(e)e.innerHTML=liveHtml()})}
+function toggleLive(){if(LT){stopLive();R();return}S.c.liveOn=true;pollLive();LT=setInterval(pollLive,1500);R()}
+function readDtc(){setBusy(true);nat('dtc').then(function(r){setBusy(false);if(!r.ok)return say(r.err);S.c.dtc=r.codes;S.c.dnote=r.note||'';R()})}
+function sysOf(c){return {P:'المحرك/الناقل',C:'الهيكل (الفرامل/التعليق)',B:'الجسم',U:'الاتصال بين الوحدات'}[c[0]]||''}
+function obd(){if(!NAT)return obdWeb();var c=S.c,h='';
+ if(!c.on){
+  h+='<div class="card"><b>الاتصال بجهاز OBD</b><div class="dim">وصّل الجهاز بالسيارة وشغّل الإشعال (ON). التطبيق يعرض «متصل» فقط بعد نجاح الاتصال الحقيقي.</div>';
+  h+='<h2>WiFi</h2><div class="row"><input id="wh" value="192.168.0.10"><input id="wp" value="35000" style="width:90px"><button '+(c.busy?'disabled':'')+' onclick="cWifi()">'+(c.busy?'جاري...':'اتصال')+'</button></div><div class="dim">اتصل بشبكة الجهاز في إعدادات الجوال أولًا.</div>';
+  h+='<h2>بلوتوث BLE</h2><button '+(c.scanning?'disabled':'')+' onclick="cScan()">'+(c.scanning?'جاري البحث (6 ثواني)...':'ابحث عن أجهزة')+'</button>';
+  (c.devs||[]).forEach(function(d){h+='<div class="card" style="margin-top:8px;cursor:pointer" onclick="cBle(\''+esc(d.addr)+'\')"><b>'+esc(d.name)+'</b><div class="dim">'+esc(d.addr)+' · اضغط للاتصال</div></div>'});
+  h+='<p class="dim">أجهزة ELM327 الكلاسيكية (غير BLE) غير مدعومة هنا. استخدم جهاز BLE أو WiFi.</p></div>';
+  return h}
+ h+='<div class="card"><div class="row" style="justify-content:space-between"><b>متصل ✔</b><button class="o" onclick="cOff()">قطع الاتصال</button></div><div class="dim">الجهاز: '+esc(c.info||'')+'</div><div>الجهد: '+(c.volts!=null?c.volts+' V':'—')+'</div><div>VIN: '+esc(c.vin||'لم يُقرأ')+'</div><div>السيارة: '+esc(S.veh.make||'غير مختارة')+'</div></div>';
+ h+='<h2>بيانات المحرك المباشرة</h2><div class="row"><button onclick="toggleLive()">'+(c.liveOn?'إيقاف':'بدء')+'</button></div><div id="live" style="margin-top:8px">'+liveHtml()+'</div>';
+ h+='<h2>أكواد الأعطال</h2><button '+(c.busy?'disabled':'')+' onclick="readDtc()">قراءة الأعطال</button>';
+ if(c.dtc){h+=c.dtc.length?'<div class="card" style="margin-top:8px">'+c.dtc.map(function(x){return '<div class="row" style="justify-content:space-between"><b dir="ltr">'+x+'</b><span class="dim">'+sysOf(x)+'</span></div>'}).join('')+'<div class="dim" style="margin-top:6px">أبحث عن الكود باسم سيارتك لمعرفة معناه. لا أعرض وصفًا غير مؤكد.</div></div>':'<div class="card" style="margin-top:8px">لا توجد أعطال مخزنة. '+esc(c.dnote||'')+'</div>'}
+ return h}
+function sendRaw(allow){nat('request',{tx:$('cx1').value,rx:$('cx2').value,hex:$('cx3').value,allowWrite:allow}).then(function(r){$('co2').textContent=r.ok?'✔ '+r.hex:'✘ '+(r.err||r.msg||'')})}
+// ---- cluster test (real, needs a registered command)
+function clusterPage(){
+ if(!NAT)return '<div class="banner no"><b>Cluster Test:</b> هذا الوضع يعمل داخل تطبيق أندرويد المتصل بجهاز OBD فقط.</div>';
+ if(!S.c.on)return '<div class="banner no"><b>Cluster Test:</b> اتصل بالجهاز أولًا من تبويب الاتصال.</div>';
+ var h='<div class="banner no"><b>Cluster Test (حقيقي):</b> يرسل أمر اختبار للوحة العدادات. ما يتحرك شيء بدون أمر مسجل لسيارتك. «جاهز» تعني أن الأمر مسجل، وليس أنه مجرّب. العلامة تنطفئ تلقائيًا بعد 5 ثواني بأمر الإيقاف.</div><div class="grid">';
+ Y.forEach(function(y){var has=!!S.lc[mk()+'|'+y[0]];h+='<button class="sym" style="--c:'+CC[y[1]]+'" onclick="S.lamp=\''+y[0]+'\';R()"><span class="st">'+(has?'جاهز':'بدون أمر')+'</span>'+icon(y[4])+'<div class="n">'+nm(y)+'</div><div class="e">'+nm2(y)+'</div></button>'});
+ return h+'</div>'}
+function lampModal(){var id=S.lamp,y=Y.filter(function(z){return z[0]==id})[0],c=S.lc[mk()+'|'+id]||{tx:'',rx:'',session:'03',on:'',off:''};
+ return '<div class="modal" onclick="if(event.target==this){S.lamp=null;R()}"><div class="card"><h2 style="margin-top:0">'+nm(y)+'<span class="dim"> · '+esc(S.veh.make||'')+'</span></h2><div class="dim">أدخل أمر سيارتك من مصدر موثوق. المسموح الخدمات 2F و 31 فقط. ما أعرف أوامر سيارتك، ولن أخمّنها.</div>'+
+ [['lt','وحدة الإرسال (مثل 7C0)',c.tx],['lr','وحدة الرد (مثل 7C8)',c.rx],['ls','الجلسة (مثل 03)',c.session],['lo','أمر التشغيل HEX',c.on],['lf','أمر الإيقاف HEX',c.off]].map(function(f){return '<label class="dim" for="'+f[0]+'">'+f[1]+'</label><input id="'+f[0]+'" value="'+esc(f[2]||'')+'" dir="ltr" style="width:100%;margin-bottom:6px">'}).join('')+
+ '<div class="row"><button onclick="lampSave()">حفظ</button><button class="w" style="background:#c77a0a" onclick="lampTest()">حفظ واختبار</button><button class="o" onclick="lampDel()">حذف</button><button class="o" onclick="S.lamp=null;R()">إغلاق</button></div></div></div>'}
+function lampGet(){return{tx:$('lt').value.trim().toUpperCase(),rx:$('lr').value.trim().toUpperCase(),session:$('ls').value.trim(),on:$('lo').value.replace(/ /g,'').toUpperCase(),off:$('lf').value.replace(/ /g,'').toUpperCase()}}
+function lampSave(){if(needMake())return;S.lc[mk()+'|'+S.lamp]=lampGet();sv();S.lamp=null;say('تم حفظ الأمر.')}
+function lampDel(){delete S.lc[mk()+'|'+S.lamp];sv();S.lamp=null;R()}
+function lampTest(){if(needMake())return;var c=lampGet();S.lc[mk()+'|'+S.lamp]=c;sv();S.lamp=null;say('جاري إرسال الاختبار... (حوالي 5 ثواني)');c.holdMs=5000;nat('lamp',c).then(function(r){say(r.ok?r.msg:'فشل: '+r.err)})}
+// ---- real tuning
+var TS=[['rpm','حد الدوران RPM','rpm',3000,9000,'hi'],['spd','حد السرعة','كم/س',60,300,'hi'],['thr','استجابة المحرك','مستوى',0,10,'me'],['pk','خريطة الدعسة','مستوى',0,10,'me']];
+function tuneReal(){
+ if(!NAT)return '';
+ var h='<div class="banner no"><b>الكتابة الحقيقية في ECU:</b> كل وظيفة تحتاج عنوانًا (DID) صحيحًا لسيارتك من مصدر موثوق. أغلب السيارات ترفض الكتابة بجهاز ELM327 وترد برفض (NRC 33) أو غيره، وسأعرض لك الرد كما هو.</div>';
+ if(!S.c.on)return h+'<div class="card dim">اتصل بالجهاز من تبويب الاتصال لتفعيل القراءة والكتابة.</div>';
+ TS.forEach(function(t){var k=mk()+'|'+t[0],c=S.sc[k],cur=S.c['v_'+t[0]];
+  h+='<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between"><b>'+t[1]+'</b><span class="tag '+t[5]+'">'+(t[5]=='hi'?'خطر عالٍ':'متوسط')+'</span></div><div class="dim">'+(c?('وحدة '+c.tx+'/'+c.rx+' · DID '+c.did+' · '+c.bytes+' بايت · معامل '+c.scale):'ما فيه عنوان مسجل لسيارتك.')+'</div>'+(cur!=null?'<div style="color:var(--grn)">القيمة المقروءة من السيارة: '+cur+' '+t[2]+'</div>':'')+
+  '<div class="row" style="margin-top:8px"><button class="o" onclick="S.map=\''+t[0]+'\';R()">'+(c?'تعديل العنوان':'إضافة العنوان')+'</button><button '+(c&&!S.c.busy?'':'disabled')+' onclick="dRead(\''+t[0]+'\')">قراءة</button></div>'+
+  (c?'<div class="row" style="margin-top:8px"><input id="wv_'+t[0]+'" placeholder="القيمة الجديدة" inputmode="decimal" style="width:130px"><input id="wa_'+t[0]+'" placeholder="اكتب: أوافق" style="width:130px"><button style="background:#c77a0a" '+(S.c.busy?'disabled':'')+' onclick="dWrite(\''+t[0]+'\')">كتابة</button></div>':'')+'</div>'});
+ h+='<h2>سجل الكتابة الحقيقي</h2>'+(S.h2.length?S.h2.map(function(x,i){return '<div class="card" style="margin-bottom:8px"><b>'+x.n+'</b> · '+x.t+'<div class="dim" dir="ltr">'+x.old+' → '+x.nw+' '+(x.ver?'(تحقق ✔)':'(لم يتطابق)')+'</div><button class="o" onclick="dRestore('+i+')">إرجاع القيمة القديمة</button></div>'}).join(''):'<div class="dim">لا عمليات.</div>');
+ return h}
+function mapModal(){var t=TS.filter(function(x){return x[0]==S.map})[0],c=S.sc[mk()+'|'+S.map]||{tx:'7E0',rx:'7E8',session:'03',did:'',bytes:1,scale:1,min:t[3],max:t[4]};
+ return '<div class="modal" onclick="if(event.target==this){S.map=null;R()}"><div class="card"><h2 style="margin-top:0">'+t[1]+'</h2><div class="dim">عنوان خاطئ قد يكتب في مكان غلط. لا تخمّن.</div>'+
+ [['mt','إرسال',c.tx],['mr','رد',c.rx],['ms','جلسة',c.session],['md','DID (4 خانات)',c.did],['mb','عدد البايتات (1-4)',c.bytes],['mc','المعامل (القيمة = الخام × المعامل)',c.scale],['mn','أقل قيمة مسموحة',c.min],['mx','أعلى قيمة مسموحة',c.max]].map(function(f){return '<label class="dim" for="'+f[0]+'">'+f[1]+'</label><input id="'+f[0]+'" value="'+esc(f[2])+'" dir="ltr" style="width:100%;margin-bottom:6px">'}).join('')+
+ '<div class="row"><button onclick="mapSave()">حفظ</button><button class="o" onclick="mapDel()">حذف</button><button class="o" onclick="S.map=null;R()">إغلاق</button></div></div></div>'}
+function mapSave(){if(needMake())return;var o={tx:$('mt').value.trim().toUpperCase(),rx:$('mr').value.trim().toUpperCase(),session:$('ms').value.trim(),did:$('md').value.trim().toUpperCase(),bytes:+$('mb').value,scale:+$('mc').value,min:+$('mn').value,max:+$('mx').value};
+ if(!/^[0-9A-F]{3}$/.test(o.tx)||!/^[0-9A-F]{3}$/.test(o.rx))return say('عنوان الوحدة 3 خانات مثل 7E0');if(!/^[0-9A-F]{4}$/.test(o.did))return say('DID لازم 4 خانات');if(!(o.bytes>=1&&o.bytes<=4)||!(o.scale>0))return say('البايتات 1-4 والمعامل أكبر من صفر');
+ S.sc[mk()+'|'+S.map]=o;sv();S.map=null;R()}
+function mapDel(){delete S.sc[mk()+'|'+S.map];sv();S.map=null;R()}
+function dRead(id){var c=S.sc[mk()+'|'+id];S.c.busy=true;R();nat('readDid',c).then(function(r){S.c.busy=false;if(!r.ok)return say(r.err);S.c['v_'+id]=parseInt(r.hex,16)*c.scale;R()})}
+function dWrite(id){var c=S.sc[mk()+'|'+id],t=TS.filter(function(x){return x[0]==id})[0],v=parseFloat($('wv_'+id).value);
+ if($('wa_'+id).value.trim()!=='أوافق')return say('اكتب كلمة (أوافق) للتأكيد.');
+ if(isNaN(v))return say('اكتب القيمة الجديدة.');if(v<c.min||v>c.max)return say('القيمة خارج الحد المسموح ('+c.min+' إلى '+c.max+').');
+ var raw=Math.round(v/c.scale);if(raw<0||raw>=Math.pow(256,c.bytes))return say('القيمة لا تناسب حجم الحقل.');
+ var hx=raw.toString(16).toUpperCase();while(hx.length<c.bytes*2)hx='0'+hx;
+ S.c.busy=true;S.msg='جاري الكتابة...';R();
+ nat('writeDid',{tx:c.tx,rx:c.rx,session:c.session,did:c.did,bytes:c.bytes,newHex:hx}).then(function(r){S.c.busy=false;
+  if(!r.ok){say('لم تتم الكتابة: '+r.err);return}
+  S.h2.unshift({n:t[1],t:new Date().toLocaleString('ar-SA'),tx:c.tx,rx:c.rx,did:c.did,sess:c.session,old:r.oldHex,nw:r.newHex,ver:r.verified});S.h2=S.h2.slice(0,30);sv();S.c['v_'+id]=raw*c.scale;
+  say(r.verified?'تمت الكتابة وتأكدت بقراءتها. القيمة القديمة في السجل.':'الوحدة قبلت الأمر لكن القراءة بعدها ما تطابق. ارجع للقيمة القديمة من السجل.')})}
+function dRestore(i){var x=S.h2[i];S.c.busy=true;R();nat('restoreDid',{tx:x.tx,rx:x.rx,did:x.did,session:x.sess,hex:x.old}).then(function(r){S.c.busy=false;say(r.ok?r.msg:r.err)})}
+function tune(){return (NAT?tuneReal():'')+(NAT?'<h2>محاكاة الشكل (لا تكتب في السيارة)</h2>':'')+tuneSim()}
+function obdWeb(){return '<div class="card"><b>OBD Connection</b><div class="banner no">غير متصل. لا يعرض التطبيق Connected إلا بعد نجاح اتصال حقيقي، وهذا متصفح ويب بدون وصول لأجهزة OBD. الاتصال الحقيقي (Bluetooth / BLE / WiFi / USB) في نسخة أندرويد.</div><table><tr><th>Bluetooth Classic</th><td>أندرويد</td></tr><tr><th>BLE</th><td>أندرويد وآيفون</td></tr><tr><th>Wi-Fi</th><td>أندرويد وآيفون</td></tr><tr><th>USB</th><td>حسب الجهاز والتعريفات</td></tr></table><p class="dim">أجهزة OBD العامة غالبًا تدعم قراءة البيانات والأعطال فقط. وظائف الشركة المصنعة تحتاج أدوات ومواصفات خاصة. التطبيق لا يفترض دعم كل محوّل أو بروتوكول.</p><label class="row"><input type="checkbox" style="width:auto" '+(S.demo?'checked':'')+' onchange="S.demo=this.checked;sv();R()"> Demo Mode (بيانات محاكاة، تُعلَّم دائمًا بأنها غير حقيقية)</label></div>'}
 function sett(){return '<div class="card"><b>اللغة / Language</b><div class="row" style="margin:8px 0"><button class="o '+(S.lang=='ar'?'sel':'')+'" onclick="S.lang=\'ar\';sv();R()">العربية</button><button class="o '+(S.lang=='en'?'sel':'')+'" onclick="S.lang=\'en\';sv();R()">English</button></div></div><h2>حالة التنفيذ</h2><div class="card"><table><tr><th>منفّذ</th><td>اختيار الشركة، علامات الطبلون (42) برسم SVG وبحث وفلترة وتفاصيل، محاكاة ON/OFF مستمرة بلا مؤقتات، All OFF/Reset، فصل الأوضاع الثلاثة، عربي/إنجليزي.</td></tr><tr><th>يحتاج جهازًا حقيقيًا</th><td>OBD، DTC، Live Data، ECU، وظائف الصيانة، Cluster Test.</td></tr><tr><th>لم يُنفّذ بعد</th><td>قاعدة طرازات موثقة، تقارير PDF، اختبارات، نسخة أندرويد.</td></tr><tr><th>مُختبر فعليًا</th><td>لا سيارات ولا أجهزة. المحاكاة فقط.</td></tr></table><p class="dim">الرموز مرسومة بشكل مبسط وأصلي وليست نسخًا حرفيًا من رموز ISO، ومعاني العلامات عامة وتختلف أحيانًا بين الشركات.</p></div>'}
 R();
 </script>
